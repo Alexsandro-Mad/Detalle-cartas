@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carta Interactiva 3D ✨ — Flores, Navidad y Dedicatoria</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♥</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400;1,600&family=Dancing+Script:wght@500;700&family=Great+Vibes&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #050508;
+      --bg-inner: #1b0a17;
+      --surface-glass: rgba(16, 12, 22, 0.76);
+      --surface-border: rgba(255, 255, 255, 0.14);
+      --text-main: #f8f4f6;
+      --text-muted: rgba(248, 244, 246, 0.7);
+      --accent: #ff4d6d;
+      --accent-soft: rgba(255, 77, 109, 0.24);
+      --gold: #ffd166;
+      --letter-font: 'Cormorant Garamond', Georgia, serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 48%, var(--bg-inner) 0%, var(--bg-outer) 74%);
+      transition: background 0.5s ease;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ==================== TOP TOOLBAR ==================== */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.7rem 1rem;
+      max-width: 1340px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface-glass);
+      border: 1px solid var(--surface-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0.3rem;
+      border-radius: 999px;
+    }
+
+    .pill-btn,
+    .icon-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.42rem 0.78rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .icon-btn {
+      background: var(--surface-glass);
+      border-color: var(--surface-border);
+      color: var(--text-main);
+      backdrop-filter: blur(12px);
+    }
+
+    .pill-btn:hover,
+    .icon-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      color: #fff;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-soft);
+    }
+
+    .quick-select {
+      appearance: none;
+      border: 1px solid var(--surface-border);
+      background: rgba(16, 12, 22, 0.88);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      padding: 0.42rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .quick-select option {
+      background: #140e1c;
+      color: #f8f4f6;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* ==================== MAIN STAGE ==================== */
+    .stage {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 0.5rem 1rem 1rem;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .view-panel {
+      grid-area: 1 / 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition:
+        display 0.45s,
+        opacity 0.45s ease,
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-behavior: allow-discrete;
+    }
+
+    @starting-style {
+      .view-panel {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+    }
+
+    .view-panel:where([hidden], [data-closing]) {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+      pointer-events: none;
+    }
+
+    .view-panel[hidden] {
+      display: none;
+    }
+
+    /* ==================== 1. 3D ENVELOPE ==================== */
+    .envelope-intro {
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .envelope-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 0.4rem;
+    }
+
+    .envelope-title {
+      font-family: var(--letter-font);
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-weight: 600;
+      margin: 0;
+      text-shadow: 0 0 24px var(--accent-soft);
+    }
+
+    .envelope-sub {
+      margin: 0.35rem 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .envelope-scene {
+      perspective: 1200px;
+      padding: 1.4rem 1rem 1rem;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(390px, 88vw);
+      height: min(250px, 58vw);
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 24px 45px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 26px var(--accent-soft));
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px) rotateX(4deg);
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, #21162a, #0e0914);
+      border: 1px solid rgba(255, 209, 102, 0.36);
+      border-radius: 14px;
+    }
+
+    .envelope-letter-peek {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 10%;
+      height: 82%;
+      background: linear-gradient(180deg, #1d1424 0%, #120c18 100%);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      z-index: 2;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .envelope-pocket::before,
+    .envelope-pocket::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    .envelope-pocket::before {
+      background: linear-gradient(135deg, #150e1d 0%, #22172c 100%);
+      clip-path: polygon(0 0, 52% 54%, 0 100%);
+    }
+
+    .envelope-pocket::after {
+      background: linear-gradient(225deg, #150e1d 0%, #20152a 100%);
+      clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+    }
+
+    .envelope-bottom-flap {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      border-radius: 0 0 14px 14px;
+      background: linear-gradient(0deg, #120c18 0%, #1e1526 100%);
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+    }
+
+    .envelope-address {
+      position: absolute;
+      bottom: 16px;
+      left: 18px;
+      right: 18px;
+      z-index: 5;
+      text-align: center;
+      pointer-events: none;
+      font-family: var(--letter-font);
+      font-style: italic;
+      font-size: 1.2rem;
+      color: rgba(255, 240, 226, 0.9);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .envelope-top-flap {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s linear 0.28s;
+      pointer-events: none;
+    }
+
+    .envelope-top-flap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #2a1c36 0%, #181020 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 58%);
+      border-radius: 14px 14px 0 0;
+    }
+
+    .seal-btn {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      z-index: 8;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 209, 102, 0.58);
+      background: radial-gradient(circle at 32% 30%, #ff758f 0%, var(--accent) 45%, #7a0c23 100%);
+      color: #fff;
+      font-size: 1.65rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7), 0 0 26px var(--accent-soft);
+      transition: transform 0.28s ease, opacity 0.3s ease;
+      animation: sealPulse 2.4s ease-in-out infinite;
+    }
+
+    .seal-btn:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7), 0 0 18px var(--accent-soft); }
+      50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7), 0 0 38px var(--accent); }
+    }
+
+    .envelope-wrapper.is-opening .seal-btn {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.35);
+      pointer-events: none;
+    }
+
+    .envelope-wrapper.is-opening .envelope-top-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
+    .envelope-wrapper.is-opening .envelope-letter-peek {
+      transform: translateY(-68%);
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      background: linear-gradient(135deg, var(--accent) 0%, #9b1232 100%);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.62rem 1.35rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 24px var(--accent-soft);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px var(--accent-soft);
+    }
+
+    .secondary-btn {
+      appearance: none;
+      border: 1px solid var(--surface-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: var(--accent);
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* ==================== 2. WORKSPACE SPLIT / SINGLE STAGE ==================== */
+    .experience-layout {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .experience-layout.mode-split {
+      grid-template-columns: minmax(320px, 1.05fr) minmax(360px, 1.25fr);
+      align-items: stretch;
+    }
+
+    /* Big Paginated Letter Sheet (No Scroll Needed!) */
+    .letter-sheet-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .experience-layout.mode-figure .letter-sheet-wrap {
+      display: none;
+    }
+
+    .experience-layout.mode-letter .figure-stage-wrap {
+      display: none;
+    }
+
+    .letter-sheet {
+      width: min(680px, 95vw);
+      height: clamp(410px, 68dvh, 570px);
+      background: linear-gradient(165deg, rgba(28, 20, 36, 0.88), rgba(13, 9, 18, 0.94));
+      border: 1px solid rgba(255, 209, 102, 0.34);
+      border-radius: 20px;
+      padding: 1.35rem 1.75rem;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 30px var(--accent-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mode-split .letter-sheet {
+      width: 100%;
+      height: clamp(440px, 72dvh, 610px);
+    }
+
+    .letter-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 0.55rem;
+      flex-shrink: 0;
+    }
+
+    .letter-to {
+      margin: 0;
+      font-family: var(--letter-font);
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      color: var(--gold);
+    }
+
+    .page-badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .letter-content-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.85rem;
+      padding: 0.8rem 0;
+      overflow: hidden;
+    }
+
+    .letter-page-text {
+      margin: 0;
+      font-family: var(--letter-font);
+      font-size: clamp(1.18rem, 2.1vw, 1.48rem);
+      line-height: 1.55;
+      color: rgba(252, 245, 248, 0.94);
+      white-space: pre-wrap;
+    }
+
+    /* Polaroid / Memory Photos inside the page */
+    .page-photos-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .polaroid {
+      background: rgba(255, 255, 255, 0.94);
+      padding: 6px 6px 18px;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      transform: rotate(var(--rot, -2deg));
+      max-width: 145px;
+      transition: transform 0.25s ease;
+    }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.06);
+    }
+
+    .polaroid img {
+      display: block;
+      width: 112px;
+      height: 78px;
+      object-fit: cover;
+      border-radius: 3px;
+    }
+
+    .letter-sign {
+      margin: 0.2rem 0 0;
+      text-align: right;
+      font-family: var(--letter-font);
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .letter-footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    /* ==================== 3. 3D ASCII FIGURE STAGE ==================== */
+    .figure-stage-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .dedication-top {
+      margin: 0 0 0.25rem;
+      font-family: var(--font-mono);
+      font-size: clamp(0.75rem, 1.6vw, 0.92rem);
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 232, 0.88);
+      text-shadow: 0 0 16px var(--accent-soft);
+    }
+
+    .ascii-canvas-box {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #ascii-canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      cursor: grab;
+      filter: drop-shadow(0 0 28px rgba(0, 0, 0, 0.75));
+    }
+
+    #ascii-canvas:active {
+      cursor: grabbing;
+    }
+
+    .poetic-quote {
+      margin: 0.25rem auto 0;
+      max-width: 640px;
+      font-family: var(--letter-font);
+      font-style: italic;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      color: #ffb3c6;
+      text-shadow: 0 0 14px var(--accent-soft);
+    }
+
+    .figure-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    /* ==================== 4. CUSTOMIZATION DIALOG ==================== */
+    dialog#customize-dialog {
+      margin: auto;
+      width: min(680px, 95vw);
+      max-height: 90dvh;
+      overflow-y: auto;
+      border: 1px solid rgba(255, 209, 102, 0.32);
+      border-radius: 18px;
+      background: rgba(15, 11, 21, 0.97);
+      color: var(--text-main);
+      padding: 1.25rem 1.4rem;
+      box-shadow: 0 24px 68px rgba(0, 0, 0, 0.85), 0 0 36px var(--accent-soft);
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition:
+        display 0.3s,
+        overlay 0.3s,
+        opacity 0.3s ease,
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-behavior: allow-discrete;
+    }
+
+    @starting-style {
+      dialog#customize-dialog[open] {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+    }
+
+    dialog#customize-dialog:not([open]) {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+    }
+
+    dialog#customize-dialog::backdrop {
+      background: rgba(3, 2, 8, 0.75);
+      backdrop-filter: blur(6px);
+      opacity: 1;
+      transition: display 0.3s, overlay 0.3s, opacity 0.3s ease;
+      transition-behavior: allow-discrete;
+    }
+
+    @starting-style {
+      dialog#customize-dialog[open]::backdrop {
+        opacity: 0;
+      }
+    }
+
+    dialog#customize-dialog:not([open])::backdrop {
+      opacity: 0;
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .dialog-head h2 {
+      margin: 0;
+      font-family: var(--letter-font);
+      font-size: 1.6rem;
+      color: var(--gold);
+    }
+
+    .section-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-card h3 {
+      margin: 0 0 0.65rem;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.32rem;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .field input[type="text"],
+    .field input[type="url"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--surface-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 9px;
+    }
+
+    .field select option {
+      background: #140e1c;
+      color: #f8f4f6;
+    }
+
+    .field textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .color-row input[type="color"] {
+      width: 40px;
+      height: 34px;
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .photo-upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.45rem;
+    }
+
+    .photo-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.65rem;
+    }
+
+    .thumb-item {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--surface-border);
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.55rem;
+      margin-top: 0.85rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: rgba(20, 14, 28, 0.96);
+      border: 1px solid var(--gold);
+      color: #fff;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      transition: display 0.25s, opacity 0.25s ease;
+      transition-behavior: allow-discrete;
+    }
+
+    .toast[hidden] {
+      display: none;
+      opacity: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 880px) {
+      .experience-layout.mode-split {
+        grid-template-columns: 1fr;
+      }
+      .mode-split .letter-sheet {
+        height: clamp(360px, 54dvh, 460px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view-panel,
+      dialog#customize-dialog,
+      dialog#customize-dialog::backdrop,
+      .envelope-top-flap,
+      .envelope-letter-peek,
+      .seal-btn {
+        animation: none !important;
+        transition-duration: 0.08s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <header class="top-bar">
+    <div class="toolbar-group" role="group" aria-label="Modo de vista">
+      <button type="button" class="pill-btn" data-view="flow" aria-pressed="true" title="Primero la carta por hojas y al terminar sale la figura">📜 Carta → Figura</button>
+      <button type="button" class="pill-btn" data-view="split" aria-pressed="false" title="Carta a la izquierda y figura 3D a la derecha">◧ Mitad y Mitad</button>
+      <button type="button" class="pill-btn" data-view="figure" aria-pressed="false" title="Ver la figura 3D en grande">✨ Solo Figura</button>
+    </div>
+
+    <div class="toolbar-group" aria-label="Controles rápidos">
+      <select id="quick-figure" class="quick-select" aria-label="Elegir figura 3D">
+        <option value="bouquet">🌹 Ramo de Rosas</option>
+        <option value="camellia_japonica">🌺 Camellia japonica</option>
+        <option value="camellia_sasanqua">🌸 Camellia sasanqua</option>
+        <option value="tulips">🌷 Tulipanes</option>
+        <option value="amaryllis">❤️‍🔥 Amarilis</option>
+        <option value="ranunculus">🏵️ Ranúnculos</option>
+        <option value="single_rose">🥀 Rosa Eterna</option>
+        <option value="heart">❤️ Corazón 3D</option>
+        <option value="christmas_tree">🎄 Árbol de Navidad</option>
+        <option value="star">⭐ Estrella 3D</option>
+      </select>
+
+      <select id="quick-anim" class="quick-select" aria-label="Animación 3D">
+        <option value="spin">🔄 Giro 3D</option>
+        <option value="sway">🌊 Balanceo 3D</option>
+        <option value="pulse">💓 Latido 3D</option>
+        <option value="orbit">✨ Órbita + Luz</option>
+        <option value="static">⏸️ Quieta</option>
+      </select>
+
+      <select id="quick-weather" class="quick-select" aria-label="Partículas del fondo">
+        <option value="stars">✨ Estrellas</option>
+        <option value="snow">❄️ Nieve</option>
+        <option value="sakura">🌸 Pétalos Sakura</option>
+        <option value="hearts">♥ Corazones</option>
+        <option value="fireflies">🌟 Luciérnagas</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+      <button type="button" id="btn-customize" class="icon-btn">🎨 Personalizar todo</button>
+      <button type="button" id="btn-envelope-reset" class="icon-btn">✉️ Sobre</button>
+      <button type="button" id="btn-sound" class="icon-btn" aria-pressed="true" title="Activar o silenciar melodía">🔔</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- STAGE 1: ENVELOPE -->
+    <section id="envelope-panel" class="view-panel" aria-label="Sobre interactivo">
+      <div class="envelope-intro">
+        <p class="envelope-kicker">TIENES UNA CARTA ESPECIAL</p>
+        <h1 class="envelope-title" id="env-title">Para mi persona favorita</h1>
+        <p class="envelope-sub">Toca el sello para abrirla, leer sus hojas y descubrir tu sorpresa 3D</p>
+      </div>
+
+      <div class="envelope-scene">
+        <div id="envelope-wrapper" class="envelope-wrapper">
+          <div class="envelope-back"></div>
+          <div class="envelope-letter-peek" aria-hidden="true">
+            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--gold);letter-spacing:0.16em;">CARTA + SORPRESA 3D</span>
+            <p id="env-peek-quote" style="font-family:var(--letter-font);font-style:italic;margin:0.5rem 0 0;font-size:1.05rem;"></p>
+          </div>
+          <div class="envelope-pocket"></div>
+          <div class="envelope-bottom-flap"></div>
+          <div class="envelope-address" id="env-address">Para mi persona favorita</div>
+          <div class="envelope-top-flap"></div>
+          <button type="button" id="btn-open-seal" class="seal-btn" aria-label="Abrir carta">♥</button>
+        </div>
+      </div>
+
+      <button type="button" id="btn-open-main" class="primary-btn" style="margin-top:0.85rem;">Abrir carta ✨</button>
+    </section>
+
+    <!-- STAGE 2: LETTER & 3D FIGURE -->
+    <section id="workspace-panel" class="view-panel" hidden aria-label="Carta y figura 3D">
+      <div id="experience-layout" class="experience-layout mode-letter">
+        <!-- LEFT / CENTER: PAGINATED LETTER -->
+        <div class="letter-sheet-wrap">
+          <article class="letter-sheet" aria-label="Carta paginada">
+            <header class="letter-header">
+              <h2 class="letter-to" id="sheet-to">Para ti,</h2>
+              <span class="page-badge" id="page-badge">Hoja 1 de 1</span>
+            </header>
+
+            <div class="letter-content-area" id="letter-content-area">
+              <p class="letter-page-text" id="letter-page-text"></p>
+              <div class="page-photos-strip" id="page-photos-strip" hidden></div>
+              <p class="letter-sign" id="letter-sign" hidden></p>
+            </div>
+
+            <footer class="letter-footer-nav">
+              <button type="button" id="btn-prev-page" class="secondary-btn">← Hoja anterior</button>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <button type="button" id="btn-next-page" class="primary-btn">Siguiente hoja →</button>
+                <button type="button" id="btn-finish-letter" class="primary-btn" hidden>Carta terminada ✨</button>
+              </div>
+            </footer>
+          </article>
+        </div>
+
+        <!-- RIGHT / CENTER: 3D ASCII FIGURE -->
+        <div class="figure-stage-wrap">
+          <p class="dedication-top" id="dedication-top">PARA TI</p>
+          <div class="ascii-canvas-box">
+            <canvas id="ascii-canvas" width="900" height="540" role="img" aria-label="Figura ASCII 3D animada"></canvas>
+          </div>
+          <p class="poetic-quote" id="poetic-quote"></p>
+          <div class="figure-actions">
+            <button type="button" id="btn-back-to-letter" class="secondary-btn">📜 Leer carta</button>
+            <button type="button" id="btn-make-split" class="secondary-btn">◧ Ver mitad y mitad</button>
+            <button type="button" id="btn-replay-figure" class="secondary-btn">✨ Reanimar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="live-status" class="sr-only" aria-live="polite"></div>
+  <div id="toast" class="toast" hidden role="status"></div>
+
+  <!-- FULL CUSTOMIZATION DIALOG -->
+  <dialog id="customize-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h2 id="dialog-title">Personaliza tu Carta y Figura 3D 🎨</h2>
+      <form method="dialog">
+        <button type="submit" class="secondary-btn" aria-label="Cerrar">✕ Cerrar</button>
+      </form>
+    </div>
+
+    <form id="customize-form">
+      <!-- 1. TEXT & FONT -->
+      <section class="section-card">
+        <h3>1. Texto, Hojas y Letra</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="inp-to">Para (encabezado)</label>
+            <input id="inp-to" type="text" maxlength="55" required>
+          </div>
+          <div class="field">
+            <label for="inp-from">Firma (aparece en la última hoja)</label>
+            <input id="inp-from" type="text" maxlength="60" required>
+          </div>
+          <div class="field">
+            <label for="inp-font">Tipo de letra de la carta</label>
+            <select id="inp-font">
+              <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond (Clásica elegante)</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display (Editorial romántica)</option>
+              <option value="'Dancing Script', cursive">Dancing Script (Cursiva dulce)</option>
+              <option value="'Great Vibes', cursive">Great Vibes (Caligrafía fina)</option>
+              <option value="'Pacifico', cursive">Pacifico (Manuscrita moderna)</option>
+              <option value="'Cinzel', serif">Cinzel (Majestuosa)</option>
+              <option value="'Poppins', sans-serif">Poppins (Limpia moderna)</option>
+              <option value="'JetBrains Mono', monospace">JetBrains Mono (Estilo código)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-quote">Frase poética debajo de la figura</label>
+            <input id="inp-quote" type="text" maxlength="150" required>
+          </div>
+        </div>
+        <div class="field" style="margin-top:0.65rem;">
+          <label for="inp-body">Texto de la carta (se divide automático en hojas sin scroll; también puedes escribir <code>---</code> en una línea para saltar de hoja)</label>
+          <textarea id="inp-body" maxlength="3500" required></textarea>
+        </div>
+      </section>
+
+      <!-- 2. PHOTOS -->
+      <section class="section-card">
+        <h3>2. Imágenes pequeñas en la carta (opcional)</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="inp-photo-file">Subir desde tu galería o archivos</label>
+            <input id="inp-photo-file" type="file" accept="image/*" multiple>
+          </div>
+          <div class="field">
+            <label for="inp-photo-url">O pegar URL de imagen</label>
+            <div class="photo-upload-row" style="margin-top:0;">
+              <input id="inp-photo-url" type="url" placeholder="https://..." style="flex:1;">
+              <button type="button" id="btn-add-photo-url" class="secondary-btn">+ Agregar</button>
+            </div>
+          </div>
+        </div>
+        <div id="photo-thumbs" class="photo-thumbs"></div>
+      </section>
+
+      <!-- 3. 3D FIGURE & COLORS -->
+      <section class="section-card">
+        <h3>3. Figura 3D, Animación y Colores</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="inp-figure">Figura 3D</label>
+            <select id="inp-figure">
+              <option value="bouquet">🌹 Ramo de Rosas</option>
+              <option value="camellia_japonica">🌺 Camellia japonica</option>
+              <option value="camellia_sasanqua">🌸 Camellia sasanqua</option>
+              <option value="tulips">🌷 Tulipanes</option>
+              <option value="amaryllis">❤️‍🔥 Amarilis</option>
+              <option value="ranunculus">🏵️ Ranúnculos</option>
+              <option value="single_rose">🥀 Rosa Eterna</option>
+              <option value="heart">❤️ Corazón 3D</option>
+              <option value="christmas_tree">🎄 Árbol de Navidad</option>
+              <option value="star">⭐ Estrella 3D</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-anim">Movimiento 3D</label>
+            <select id="inp-anim">
+              <option value="spin">🔄 Giro 3D continuo</option>
+              <option value="sway">🌊 Balanceo 3D suave</option>
+              <option value="pulse">💓 Latido / Pulso 3D</option>
+              <option value="orbit">✨ Órbita con partículas</option>
+              <option value="static">⏸️ Estático 3D</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-size">Tamaño de la figura</label>
+            <select id="inp-size">
+              <option value="normal">Mediano</option>
+              <option value="large">Grande (Recomendado)</option>
+              <option value="xlarge">Extra Grande</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-petal-palette">Paleta de pétalos / figura</label>
+            <div class="color-row">
+              <select id="inp-petal-palette" style="flex:1;">
+                <option value="crimson">Carmesí Pasión</option>
+                <option value="pink">Rosa Sakura / Pastel</option>
+                <option value="white">Blanco Marfil &amp; Oro</option>
+                <option value="coral">Coral &amp; Durazno</option>
+                <option value="lavender">Lavanda &amp; Violeta</option>
+                <option value="gold">Amarillo Sol &amp; Ámbar</option>
+                <option value="christmas">Navidad (Pino, Rojo y Oro)</option>
+                <option value="custom">Color personalizado →</option>
+              </select>
+              <input id="inp-petal-custom" type="color" value="#ff4d6d" title="Color personalizado de pétalos">
+            </div>
+          </div>
+          <div class="field">
+            <label for="inp-stem-palette">Color de rama / tallo / hojas</label>
+            <div class="color-row">
+              <select id="inp-stem-palette" style="flex:1;">
+                <option value="emerald">Verde Esmeralda</option>
+                <option value="turquoise">Turquesa Místico (estilo foto)</option>
+                <option value="gold">Dorado Elegante</option>
+                <option value="silver">Plata Lunar</option>
+                <option value="wine">Vino Oscuro</option>
+                <option value="custom">Color personalizado →</option>
+              </select>
+              <input id="inp-stem-custom" type="color" value="#2ec4b6" title="Color personalizado de tallo">
+            </div>
+          </div>
+          <div class="field">
+            <label for="inp-view-default">Vista inicial tras abrir el sobre</label>
+            <select id="inp-view-default">
+              <option value="flow">📜 Carta grande por hojas → al terminar sale la figura</option>
+              <option value="split">◧ Mitad carta (izq.) y mitad figura 3D (der.)</option>
+              <option value="figure">✨ Directo a la figura 3D</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. BACKGROUND & WEATHER -->
+      <section class="section-card">
+        <h3>4. Fondo y Clima del Cielo</h3>
+        <div class="grid-2">
+          <div class="field">
+            <label for="inp-bg-preset">Fondo / Cielo</label>
+            <select id="inp-bg-preset">
+              <option value="obsidian">Noche Obsidiana</option>
+              <option value="midnight">Azul Medianoche</option>
+              <option value="wine">Vino Profundo</option>
+              <option value="forest">Bosque Invernal</option>
+              <option value="violet">Crepúsculo Violeta</option>
+              <option value="velvet">Rosa Terciopelo</option>
+              <option value="custom">Colores personalizados</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-weather">Partículas cayendo / cielo</label>
+            <select id="inp-weather">
+              <option value="stars">✨ Estrellas titilantes</option>
+              <option value="snow">❄️ Nieve cayendo</option>
+              <option value="sakura">🌸 Pétalos de Sakura cayendo</option>
+              <option value="hearts">♥ Corazones flotantes</option>
+              <option value="fireflies">🌟 Luciérnagas doradas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Color exterior del fondo</label>
+            <div class="color-row">
+              <input id="inp-bg-outer" type="color" value="#050508">
+              <span style="font-size:0.78rem;color:var(--text-muted);">Bordes</span>
+              <input id="inp-bg-inner" type="color" value="#1b0a17" style="margin-left:0.6rem;">
+              <span style="font-size:0.78rem;color:var(--text-muted);">Luz central</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="dialog-actions">
+        <button type="button" id="btn-copy-link" class="secondary-btn">🔗 Copiar enlace</button>
+        <button type="button" id="btn-download-html" class="secondary-btn">⬇️ Descargar HTML para enviar</button>
+        <button type="submit" class="primary-btn">Guardar y aplicar ✨</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const DEFAULT_CONFIG = /*__CONFIG_START__*/{
+        to: 'Para mi persona favorita',
+        from: 'Con todo mi cariño ♥',
+        quote: 'Si el amor floreciera en palabras, mi jardín llevaría tu nombre.',
+        body: 'Quise hacerte una carta diferente: una donde cada palabra y cada figura brillen solo para ti.\n\nNo importa si afuera hace frío o si el cielo está lleno de estrellas, siempre habrá flores que nunca se marchitan esperando al final de estas páginas.\n---\nGracias por estar en mi vida, por cada sonrisa y por hacer especiales hasta los momentos más simples.\n\nCuando termines de leer esta hoja, presiona "Carta terminada" para ver tu sorpresa en 3D.',
+        font: "'Cormorant Garamond', Georgia, serif",
+        figure: 'bouquet',
+        anim: 'spin',
+        size: 'large',
+        petalPalette: 'crimson',
+        petalCustom: '#ff4d6d',
+        stemPalette: 'turquoise',
+        stemCustom: '#2ec4b6',
+        bgPreset: 'obsidian',
+        bgOuter: '#050508',
+        bgInner: '#1b0a17',
+        weather: 'stars',
+        viewMode: 'flow',
+        photos: []
+      }/*__CONFIG_END__*/;
+
+      const PETAL_PALETTES = {
+        crimson: ['#590d22', '#a4133c', '#e63946', '#ff4d6d', '#ff8fa3'],
+        pink: ['#7209b7', '#d81159', '#ff5d8f', '#ff9ebb', '#ffe5ec'],
+        white: ['#6c757d', '#adb5bd', '#dee2e6', '#f8f9fa', '#fff3b0'],
+        coral: ['#7f1d1d', '#d9480f', '#ff6b6b', '#ffa07a', '#ffd8be'],
+        lavender: ['#3c096c', '#7b2cbf', '#9d4edd', '#c77dff', '#e0aaff'],
+        gold: ['#7f4f24', '#ca6702', '#ee9b00', '#ffd166', '#fff3b0'],
+        christmas: ['#1b4332', '#2d6a4f', '#d90429', '#ffd166', '#ffffff']
+      };
+
+      const STEM_PALETTES = {
+        emerald: ['#143627', '#1b4332', '#2d6a4f', '#40916c', '#52b788'],
+        turquoise: ['#0b3948', '#14586e', '#1b7a8c', '#2ec4b6', '#80ffdb'],
+        gold: ['#5c3d0c', '#8c6214', '#c99322', '#ffd166', '#fff1b8'],
+        silver: ['#343a40', '#495057', '#6c757d', '#adb5bd', '#e9ecef'],
+        wine: ['#38040e', '#640d14', '#800f2f', '#a4133c', '#c9184a']
+      };
+
+      const BG_PRESETS = {
+        obsidian: { outer: '#050508', inner: '#1b0a17', accent: '#ff4d6d' },
+        midnight: { outer: '#040817', inner: '#0e1b3d', accent: '#4cc9f0' },
+        wine: { outer: '#12040a', inner: '#2e0b1a', accent: '#ff4d6d' },
+        forest: { outer: '#04100c', inner: '#0c281e', accent: '#52b788' },
+        violet: { outer: '#0d0618', inner: '#231140', accent: '#c77dff' },
+        velvet: { outer: '#160710', inner: '#331024', accent: '#ff758f' }
+      };
+
+      const state = {
+        config: structuredClone(DEFAULT_CONFIG),
+        envelopeOpen: false,
+        activeView: DEFAULT_CONFIG.viewMode, // 'flow' -> letter then figure, 'split', 'figure'
+        flowStage: 'letter', // 'letter' | 'figure' when activeView === 'flow'
+        pages: [],
+        currentPage: 0,
+        soundEnabled: true,
+        reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        revealStart: 0,
+        dragRotY: 0,
+        dragRotX: 0,
+        dragging: false,
+        lastPointer: { x: 0, y: 0 },
+        cachedFigureKey: null,
+        cachedPoints: []
+      };
+
+      // ==================== HASH SHARING ====================
+      function encodeConfigBase64(obj) {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        let bin = '';
+        for (const b of bytes) bin += String.fromCharCode(b);
+        return btoa(bin);
+      }
+
+      function decodeConfigBase64(b64) {
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      try {
+        if (location.hash.startsWith('#c=')) {
+          const parsed = decodeConfigBase64(location.hash.slice(3));
+          if (parsed && typeof parsed === 'object') {
+            Object.assign(state.config, parsed);
+            state.activeView = state.config.viewMode || 'flow';
+          }
+        }
+      } catch (_) {}
+
+      // ==================== DOM REFS ====================
+      const bgCanvas = document.getElementById('bg-canvas');
+      const bgCtx = bgCanvas.getContext('2d');
+      const asciiCanvas = document.getElementById('ascii-canvas');
+      const asciiCtx = asciiCanvas.getContext('2d');
+
+      const envelopePanel = document.getElementById('envelope-panel');
+      const workspacePanel = document.getElementById('workspace-panel');
+      const envelopeWrapper = document.getElementById('envelope-wrapper');
+      const experienceLayout = document.getElementById('experience-layout');
+
+      const viewBtns = Array.from(document.querySelectorAll('.pill-btn[data-view]'));
+      const quickFigure = document.getElementById('quick-figure');
+      const quickAnim = document.getElementById('quick-anim');
+      const quickWeather = document.getElementById('quick-weather');
+
+      const sheetTo = document.getElementById('sheet-to');
+      const pageBadge = document.getElementById('page-badge');
+      const letterPageText = document.getElementById('letter-page-text');
+      const pagePhotosStrip = document.getElementById('page-photos-strip');
+      const letterSign = document.getElementById('letter-sign');
+      const btnPrevPage = document.getElementById('btn-prev-page');
+      const btnNextPage = document.getElementById('btn-next-page');
+      const btnFinishLetter = document.getElementById('btn-finish-letter');
+
+      const customizeDialog = document.getElementById('customize-dialog');
+      const customizeForm = document.getElementById('customize-form');
+      const toastEl = document.getElementById('toast');
+      const liveStatus = document.getElementById('live-status');
+
+      // ==================== COLOR HELPERS ====================
+      function hexToShades(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean.length === 3 ? clean.replace(/(.)/g, '$1$1') : clean, 16) || 0xff4d6d;
+        const r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+        const mix = (f, target = 0) => {
+          const nr = Math.round(r * (1 - f) + target * f);
+          const ng = Math.round(g * (1 - f) + target * f);
+          const nb = Math.round(b * (1 - f) + target * f);
+          return `rgb(${nr},${ng},${nb})`;
+        };
+        return [mix(0.55, 0), mix(0.28, 0), `rgb(${r},${g},${b})`, mix(0.32, 255), mix(0.62, 255)];
+      }
+
+      function getPetalShades() {
+        if (state.config.petalPalette === 'custom') return hexToShades(state.config.petalCustom);
+        return PETAL_PALETTES[state.config.petalPalette] || PETAL_PALETTES.crimson;
+      }
+
+      function getStemShades() {
+        if (state.config.stemPalette === 'custom') return hexToShades(state.config.stemCustom);
+        return STEM_PALETTES[state.config.stemPalette] || STEM_PALETTES.turquoise;
+      }
+
+      function pickShade(arr, t) {
+        const idx = Math.max(0, Math.min(arr.length - 1, Math.floor(t * arr.length)));
+        return arr[idx];
+      }
+
+      // ==================== AUDIO CHIMES ====================
+      let audioCtx = null;
+      function playChime(type = 'open') {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const notes = type === 'open' ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 880];
+          const now = audioCtx.currentTime;
+          notes.forEach((f, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + i * 0.11);
+            gain.gain.setValueAtTime(0.0001, now + i * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.055, now + i * 0.11 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.65);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.11);
+            osc.stop(now + i * 0.11 + 0.7);
+          });
+        } catch (_) {}
+      }
+
+      // ==================== 3D POINT-CLOUD FIGURE BUILDERS ====================
+      function addStemAndLeaves(pts, yTop, yBottom, curveAmp = 0.08, leafCount = 2) {
+        const steps = 38;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const y = yTop + (yBottom - yTop) * t;
+          const x = Math.sin(t * Math.PI * 1.25) * curveAmp;
+          for (let a = 0; a < 6; a++) {
+            const ang = (a / 6) * Math.PI * 2;
+            pts.push({
+              x: x + Math.cos(ang) * 0.028,
+              y,
+              z: Math.sin(ang) * 0.028,
+              role: 'stem',
+              lum: 0.55 + 0.35 * Math.sin(ang)
+            });
+          }
+        }
+        for (let l = 0; l < leafCount; l++) {
+          const side = l % 2 === 0 ? 1 : -1;
+          const baseT = 0.32 + l * 0.28;
+          const by = yTop + (yBottom - yTop) * baseT;
+          const bx = Math.sin(baseT * Math.PI * 1.25) * curveAmp;
+          for (let u = 0; u <= 13; u++) {
+            const lu = u / 13;
+            for (let v = -5; v <= 5; v++) {
+              const lv = v / 5;
+              const w = Math.sin(lu * Math.PI) * 0.12;
+              pts.push({
+                x: bx + side * (0.04 + lu * 0.36),
+                y: by + lu * 0.16 - Math.abs(lv) * 0.02,
+                z: lv * w,
+                role: 'leaf',
+                lum: 0.85 - Math.abs(lv) * 0.42
+              });
+            }
+          }
+        }
+      }
+
+      function addRoseHead(pts, cx, cy, cz, scale = 0.34, tiltX = 0.35, tiltZ = 0, alt = false) {
+        const rings = 5;
+        for (let rIdx = 0; rIdx < rings; rIdx++) {
+          const rt = rIdx / (rings - 1);
+          const count = 5 + rIdx * 2;
+          const rad = (0.14 + rt * 0.86) * scale;
+          for (let p = 0; p < count; p++) {
+            const baseA = (p / count) * Math.PI * 2 + rIdx * 0.6;
+            for (let u = 0; u <= 5; u++) {
+              const ru = u / 5;
+              for (let v = -3; v <= 3; v++) {
+                const rv = v / 3;
+                const a = baseA + rv * 0.42;
+                const rr = rad * (0.55 + ru * 0.45);
+                let lx = Math.cos(a) * rr;
+                let ly = (0.38 - rt * 0.28) * scale + Math.sin(ru * Math.PI) * 0.14 * scale;
+                let lz = Math.sin(a) * rr;
+                // Tilt flower toward viewer
+                const y1 = ly * Math.cos(tiltX) - lz * Math.sin(tiltX);
+                const z1 = ly * Math.sin(tiltX) + lz * Math.cos(tiltX);
+                const x2 = lx * Math.cos(tiltZ) - y1 * Math.sin(tiltZ);
+                const y2 = lx * Math.sin(tiltZ) + y1 * Math.cos(tiltZ);
+                pts.push({
+                  x: cx + x2,
+                  y: cy + y2,
+                  z: cz + z1,
+                  role: alt ? 'petalAlt' : 'petal',
+                  lum: 0.35 + 0.65 * (ru * (1 - Math.abs(rv) * 0.3))
+                });
+              }
+            }
+          }
+        }
+      }
+
+      function buildFigure3D(type) {
+        const pts = [];
+
+        if (type === 'bouquet') {
+          // Wrapping cone
+          for (let i = 0; i <= 20; i++) {
+            const t = i / 20;
+            const y = 0.04 - t * 0.72;
+            const r = 0.56 * (1 - t * 0.82) + 0.05;
+            const steps = Math.max(12, Math.round(r * 44));
+            for (let j = 0; j < steps; j++) {
+              const a = (j / steps) * Math.PI * 2;
+              pts.push({
+                x: Math.cos(a) * r,
+                y,
+                z: Math.sin(a) * r,
+                role: (i === 14 || i === 15) ? 'ribbon' : 'paper',
+                lum: 0.45 + 0.4 * Math.sin(a * 3 + t * 4)
+              });
+            }
+          }
+          // Bottom stems
+          for (let y = -0.68; y >= -0.92; y -= 0.04) {
+            for (let j = -2; j <= 2; j++) {
+              pts.push({ x: j * 0.03, y, z: (j % 2) * 0.02, role: 'stem', lum: 0.7 });
+            }
+          }
+          // 6 sculpted roses in 3D cluster
+          addRoseHead(pts, 0, 0.48, 0.14, 0.30, 0.55, 0, false);
+          addRoseHead(pts, -0.34, 0.34, 0.06, 0.25, 0.5, 0.35, true);
+          addRoseHead(pts, 0.34, 0.34, 0.06, 0.25, 0.5, -0.35, false);
+          addRoseHead(pts, -0.20, 0.18, 0.28, 0.24, 0.7, 0.2, false);
+          addRoseHead(pts, 0.20, 0.18, 0.28, 0.24, 0.7, -0.2, true);
+          addRoseHead(pts, 0, 0.34, -0.22, 0.26, 0.35, 0, true);
+          // Foliage halo
+          for (let k = 0; k < 10; k++) {
+            const a = (k / 10) * Math.PI * 2;
+            for (let u = 0; u < 8; u++) {
+              const lu = u / 7;
+              pts.push({
+                x: Math.cos(a) * (0.36 + lu * 0.28),
+                y: 0.12 + lu * 0.24,
+                z: Math.sin(a) * (0.36 + lu * 0.28),
+                role: 'leaf',
+                lum: 0.75
+              });
+            }
+          }
+        } else if (type === 'single_rose') {
+          addRoseHead(pts, 0, 0.36, 0.05, 0.50, 0.52, 0, false);
+          addStemAndLeaves(pts, 0.15, -0.84, 0.08, 2);
+        } else if (type === 'camellia_japonica') {
+          // Very symmetrical dense rounded imbricated layers
+          const layers = 7;
+          for (let l = 0; l < layers; l++) {
+            const lt = l / (layers - 1);
+            const pCount = 5 + l * 2;
+            const rad = 0.10 + lt * 0.46;
+            for (let p = 0; p < pCount; p++) {
+              const baseA = (p / pCount) * Math.PI * 2 + l * 0.42;
+              for (let u = 0; u <= 6; u++) {
+                const ru = u / 6;
+                for (let v = -4; v <= 4; v++) {
+                  const rv = v / 4;
+                  const a = baseA + rv * 0.34;
+                  const r = rad * (0.42 + ru * 0.58);
+                  const lx = Math.cos(a) * r;
+                  const ly = 0.28 + (0.18 - lt * 0.22) + Math.sin(ru * Math.PI) * 0.08;
+                  const lz = Math.sin(a) * r;
+                  // Tilted forward 35 deg
+                  const y1 = ly * 0.82 - lz * 0.57;
+                  const z1 = ly * 0.57 + lz * 0.82;
+                  pts.push({
+                    x: lx, y: y1 + 0.12, z: z1,
+                    role: 'petal',
+                    lum: 0.45 + 0.55 * (ru * (1 - Math.abs(rv) * 0.3))
+                  });
+                }
+              }
+            }
+          }
+          addStemAndLeaves(pts, 0.04, -0.82, 0.05, 3);
+        } else if (type === 'camellia_sasanqua') {
+          // Open ruffled petals + golden stamen crown
+          const layers = 3;
+          for (let l = 0; l < layers; l++) {
+            const pCount = 6 + l * 2;
+            const rad = 0.28 + l * 0.16;
+            for (let p = 0; p < pCount; p++) {
+              const baseA = (p / pCount) * Math.PI * 2 + l * 0.38;
+              for (let u = 0; u <= 7; u++) {
+                const ru = u / 7;
+                for (let v = -4; v <= 4; v++) {
+                  const rv = v / 4;
+                  const a = baseA + rv * 0.42;
+                  const r = rad * (0.3 + ru * 0.7);
+                  const ruffle = Math.sin(rv * Math.PI * 2) * 0.04 * ru;
+                  const lx = Math.cos(a) * r;
+                  const ly = 0.28 + ruffle - ru * 0.08;
+                  const lz = Math.sin(a) * r;
+                  const y1 = ly * 0.78 - lz * 0.62;
+                  const z1 = ly * 0.62 + lz * 0.78;
+                  pts.push({
+                    x: lx, y: y1 + 0.14, z: z1,
+                    role: 'petal',
+                    lum: 0.45 + 0.55 * (1 - Math.abs(rv) * 0.4)
+                  });
+                }
+              }
+            }
+          }
+          // Prominent golden stamen crown
+          for (let s = 0; s < 36; s++) {
+            const a = (s / 36) * Math.PI * 2;
+            const r = 0.06 + (s % 3) * 0.04;
+            pts.push({ x: Math.cos(a) * r, y: 0.32, z: Math.sin(a) * r + 0.14, role: 'center', lum: 1 });
+          }
+          addStemAndLeaves(pts, 0.06, -0.82, 0.07, 2);
+        } else if (type === 'tulips') {
+          const blooms = [
+            { cx: 0, cy: 0.44, cz: 0.08, s: 1.05, tilt: 0 },
+            { cx: -0.34, cy: 0.28, cz: -0.08, s: 0.88, tilt: 0.25 },
+            { cx: 0.34, cy: 0.26, cz: -0.06, s: 0.88, tilt: -0.25 }
+          ];
+          blooms.forEach((b, bi) => {
+            // Cup-shaped tulip petals
+            for (let p = 0; p < 6; p++) {
+              const baseA = (p / 6) * Math.PI * 2;
+              for (let u = 0; u <= 10; u++) {
+                const ru = u / 10;
+                const r = (0.06 + Math.sin(ru * Math.PI * 0.72) * 0.18) * b.s;
+                for (let v = -3; v <= 3; v++) {
+                  const rv = v / 3;
+                  const a = baseA + rv * 0.44;
+                  const lx = Math.cos(a) * r;
+                  const ly = ru * 0.36 * b.s;
+                  const lz = Math.sin(a) * r;
+                  const rx = lx * Math.cos(b.tilt) - ly * Math.sin(b.tilt);
+                  const ry = lx * Math.sin(b.tilt) + ly * Math.cos(b.tilt);
+                  pts.push({
+                    x: b.cx + rx, y: b.cy + ry - 0.12, z: b.cz + lz,
+                    role: bi === 1 ? 'petalAlt' : 'petal',
+                    lum: 0.4 + 0.6 * ru
+                  });
+                }
+              }
+            }
+            // Individual stem down to base
+            for (let i = 0; i <= 24; i++) {
+              const t = i / 24;
+              pts.push({
+                x: b.cx * (1 - t * 0.85),
+                y: (b.cy - 0.14) + (-0.82 - (b.cy - 0.14)) * t,
+                z: b.cz * (1 - t * 0.85),
+                role: 'stem',
+                lum: 0.72
+              });
+            }
+          });
+          // Long lanceolate tulip leaves
+          for (const side of [-1, 1]) {
+            for (let u = 0; u <= 22; u++) {
+              const lu = u / 22;
+              for (let v = -3; v <= 3; v++) {
+                const lv = v / 3;
+                pts.push({
+                  x: side * (0.06 + Math.sin(lu * 1.4) * 0.30) + lv * 0.03,
+                  y: -0.82 + lu * 0.88,
+                  z: lv * 0.08 * Math.sin(lu * Math.PI),
+                  role: 'leaf',
+                  lum: 0.85 - Math.abs(lv) * 0.35
+                });
+              }
+            }
+          }
+        } else if (type === 'amaryllis') {
+          // Dramatic 6-pointed star trumpet petals + long arched stamens
+          for (let p = 0; p < 6; p++) {
+            const baseA = (p / 6) * Math.PI * 2;
+            for (let u = 0; u <= 11; u++) {
+              const ru = u / 11;
+              const width = Math.sin(ru * Math.PI) * 0.36;
+              for (let v = -4; v <= 4; v++) {
+                const rv = v / 4;
+                const a = baseA + rv * width;
+                const r = 0.06 + ru * 0.56;
+                const lx = Math.cos(a) * r;
+                const ly = Math.sin(a) * r;
+                const lz = 0.24 - Math.pow(ru, 1.3) * 0.34; // curves forward then back
+                pts.push({
+                  x: lx, y: ly + 0.28, z: lz,
+                  role: 'petal',
+                  lum: 0.35 + 0.65 * (1 - Math.abs(rv) * 0.45)
+                });
+              }
+            }
+          }
+          // Long stamens
+          for (let s = 0; s < 6; s++) {
+            const a = (s / 6) * Math.PI * 2 + 0.2;
+            for (let i = 0; i <= 8; i++) {
+              const t = i / 8;
+              pts.push({
+                x: Math.cos(a) * t * 0.22,
+                y: 0.28 + Math.sin(a) * t * 0.22 - t * 0.06,
+                z: 0.22 + t * 0.22,
+                role: i === 8 ? 'center' : 'petalAlt',
+                lum: 0.95
+              });
+            }
+          }
+          addStemAndLeaves(pts, 0.14, -0.84, 0.04, 2);
+        } else if (type === 'ranunculus') {
+          // Very dense spherical peony-like concentric petals
+          const layers = 9;
+          for (let l = 0; l < layers; l++) {
+            const lt = l / (layers - 1);
+            const pCount = 5 + l * 2;
+            const rShell = 0.06 + lt * 0.44;
+            for (let p = 0; p < pCount; p++) {
+              const baseA = (p / pCount) * Math.PI * 2 + l * 0.55;
+              for (let u = 0; u <= 5; u++) {
+                const ru = u / 5;
+                for (let v = -3; v <= 3; v++) {
+                  const rv = v / 3;
+                  const phi = 0.25 + lt * 1.35 + ru * 0.25;
+                  const theta = baseA + rv * 0.32;
+                  pts.push({
+                    x: Math.sin(phi) * Math.cos(theta) * rShell,
+                    y: 0.28 + Math.cos(phi) * rShell * 0.85,
+                    z: Math.sin(phi) * Math.sin(theta) * rShell,
+                    role: 'petal',
+                    lum: 0.35 + 0.65 * ru
+                  });
+                }
+              }
+            }
+          }
+          addStemAndLeaves(pts, 0.02, -0.84, 0.06, 2);
+        } else if (type === 'heart') {
+          // Parametric 3D volumetric heart surface
+          for (let i = 0; i <= 48; i++) {
+            const t = (i / 48) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3) / 18;
+            const hy = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 18;
+            for (let j = -7; j <= 7; j++) {
+              const s = j / 7;
+              const scale = Math.sqrt(Math.max(0.05, 1 - s * s * 0.85));
+              const z = s * 0.28;
+              pts.push({
+                x: hx * scale * 0.95,
+                y: hy * scale * 0.95 + 0.08,
+                z,
+                role: 'petal',
+                lum: 0.4 + 0.6 * (1 - Math.abs(s) * 0.7)
+              });
+            }
+          }
+          // Fill front & back faces smoothly
+          for (let r = -22; r <= 22; r++) {
+            const y = (r / 22) * 1.15 + 0.1;
+            for (let c = -24; c <= 24; c++) {
+              const x = (c / 24) * 1.25;
+              const v = y - 0.6 * Math.pow(Math.abs(x), 0.72);
+              const r2 = x * x + v * v;
+              if (r2 < 0.88) {
+                const z = Math.sqrt(0.88 - r2) * 0.34;
+                pts.push({ x: x * 0.78, y: y * 0.72 + 0.08, z, role: 'petal', lum: 0.5 + z * 1.2 });
+                pts.push({ x: x * 0.78, y: y * 0.72 + 0.08, z: -z, role: 'petal', lum: 0.4 + z });
+              }
+            }
+          }
+        } else if (type === 'christmas_tree') {
+          // Trunk
+          for (let y = -0.86; y <= -0.56; y += 0.03) {
+            for (let a = 0; a < 10; a++) {
+              const ang = (a / 10) * Math.PI * 2;
+              pts.push({ x: Math.cos(ang) * 0.08, y, z: Math.sin(ang) * 0.08, role: 'paper', lum: 0.42 });
+            }
+          }
+          // 4 cone tiers
+          const tiers = [
+            { yTop: 0.72, yBot: 0.26, rMax: 0.28 },
+            { yTop: 0.42, yBot: -0.02, rMax: 0.44 },
+            { yTop: 0.14, yBot: -0.30, rMax: 0.58 },
+            { yTop: -0.14, yBot: -0.58, rMax: 0.74 }
+          ];
+          tiers.forEach((tier, ti) => {
+            for (let i = 0; i <= 15; i++) {
+              const t = i / 15;
+              const y = tier.yTop + (tier.yBot - tier.yTop) * t;
+              const r = 0.04 + tier.rMax * t;
+              const steps = Math.max(12, Math.round(r * 52));
+              for (let j = 0; j < steps; j++) {
+                const ang = (j / steps) * Math.PI * 2;
+                const scallop = 1 + 0.12 * Math.sin(ang * 8 + ti);
+                const isOrnament = i > 3 && i % 4 === 0 && j % 6 === 0;
+                const isGarland = Math.abs(((ang + t * 5.2) % (Math.PI * 2)) - Math.PI) < 0.16;
+                pts.push({
+                  x: Math.cos(ang) * r * scallop,
+                  y,
+                  z: Math.sin(ang) * r * scallop,
+                  role: isOrnament ? 'ornament' : isGarland ? 'center' : 'leaf',
+                  lum: isOrnament ? 0.98 : 0.4 + 0.55 * t
+                });
+              }
+            }
+          });
+          // 3D Star topper
+          for (let k = 0; k < 5; k++) {
+            const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
+            for (let s = 0; s <= 7; s++) {
+              const f = s / 7;
+              pts.push({ x: Math.cos(a) * 0.15 * f, y: 0.81 + Math.sin(a) * 0.15 * f, z: 0, role: 'star', lum: 1 });
+              pts.push({ x: 0, y: 0.81 + Math.sin(a) * 0.15 * f, z: Math.cos(a) * 0.15 * f, role: 'star', lum: 1 });
+            }
+          }
+        } else if (type === 'star') {
+          // 3D Faceted 5-pointed star
+          const spikes = 5;
+          const verts = [];
+          for (let k = 0; k < spikes * 2; k++) {
+            const a = (k / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
+            const r = k % 2 === 0 ? 0.78 : 0.34;
+            verts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, z: 0 });
+          }
+          for (let k = 0; k < verts.length; k++) {
+            const v1 = verts[k];
+            const v2 = verts[(k + 1) % verts.length];
+            for (const apexZ of [0.24, -0.24]) {
+              for (let u = 0; u <= 14; u++) {
+                const ru = u / 14;
+                for (let w = 0; w <= 10; w++) {
+                  const rw = (w / 10) * (1 - ru);
+                  const px = v1.x * ru + v2.x * rw;
+                  const py = v1.y * ru + v2.y * rw;
+                  const pz = apexZ * (1 - ru - rw);
+                  pts.push({
+                    x: px, y: py, z: pz,
+                    role: 'star',
+                    lum: 0.45 + 0.55 * (1 - (ru + rw) * 0.5)
+                  });
+                }
+              }
+            }
+          }
+        }
+        return pts;
+      }
+
+      function getFigurePoints(type) {
+        if (state.cachedFigureKey !== type) {
+          state.cachedFigureKey = type;
+          state.cachedPoints = buildFigure3D(type);
+        }
+        return state.cachedPoints;
+      }
+
+      // ==================== PAGINATOR (NO SCROLL) ====================
+      function computePages() {
+        const raw = state.config.body.trim();
+        const manualSections = raw.split(/\n\s*---\s*\n/);
+        const hasPhotos = (state.config.photos || []).length > 0;
+        const maxCharsPerPage = hasPhotos
+          ? (state.activeView === 'split' ? 230 : 300)
+          : (state.activeView === 'split' ? 320 : 410);
+        const maxLinesPerPage = hasPhotos
+          ? (state.activeView === 'split' ? 5 : 6)
+          : (state.activeView === 'split' ? 8 : 9);
+        const result = [];
+
+        for (const section of manualSections) {
+          const paragraphs = section.split(/\n/);
+          let chunk = '';
+          let lineCount = 0;
+
+          for (const para of paragraphs) {
+            const estLines = Math.max(1, Math.ceil(para.length / 46));
+            if (chunk && (chunk.length + para.length > maxCharsPerPage || lineCount + estLines > maxLinesPerPage)) {
+              result.push(chunk.trim());
+              chunk = para + '\n';
+              lineCount = estLines;
+            } else {
+              chunk += para + '\n';
+              lineCount += estLines;
+            }
+          }
+          if (chunk.trim()) result.push(chunk.trim());
+        }
+
+        state.pages = result.length > 0 ? result : [''];
+        if (state.currentPage >= state.pages.length) {
+          state.currentPage = state.pages.length - 1;
+        }
+      }
+
+      function renderLetterPage() {
+        computePages();
+        const total = state.pages.length;
+        const idx = state.currentPage;
+        const isLast = idx === total - 1;
+
+        sheetTo.textContent = state.config.to;
+        pageBadge.textContent = `Hoja ${idx + 1} de ${total}`;
+        letterPageText.textContent = state.pages[idx];
+
+        // Distribute user photos across pages (show on last page or spread evenly)
+        const photos = state.config.photos || [];
+        pagePhotosStrip.innerHTML = '';
+        if (photos.length > 0) {
+          const slice = total === 1
+            ? photos
+            : photos.filter((_, pi) => pi % total === idx);
+          if (slice.length > 0) {
+            pagePhotosStrip.hidden = false;
+            slice.slice(0, 3).forEach((src, i) => {
+              const fig = document.createElement('figure');
+              fig.className = 'polaroid';
+              fig.style.setProperty('--rot', `${(i % 2 === 0 ? -2.5 : 2.5)}deg`);
+              const img = document.createElement('img');
+              img.src = src;
+              img.alt = 'Recuerdo en la carta';
+              fig.appendChild(img);
+              pagePhotosStrip.appendChild(fig);
+            });
+          } else {
+            pagePhotosStrip.hidden = true;
+          }
+        } else {
+          pagePhotosStrip.hidden = true;
+        }
+
+        letterSign.hidden = !isLast;
+        letterSign.textContent = state.config.from;
+
+        btnPrevPage.disabled = idx === 0;
+        btnNextPage.hidden = isLast;
+        btnFinishLetter.hidden = !isLast;
+      }
+
+      // ==================== WEATHER & SKY BACKGROUND ====================
+      const weatherParticles = [];
+      function initWeather() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgCanvas.width = Math.floor(w * dpr);
+        bgCanvas.height = Math.floor(h * dpr);
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        weatherParticles.length = 0;
+        const count = Math.min(160, Math.floor((w * h) / 9000));
+        for (let i = 0; i < count; i++) {
+          weatherParticles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 2 + 0.8,
+            vy: Math.random() * 1.1 + 0.4,
+            vx: (Math.random() - 0.5) * 0.6,
+            phase: Math.random() * Math.PI * 2,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.04
+          });
+        }
+      }
+
+      function renderWeather(now) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        bgCtx.clearRect(0, 0, w, h);
+
+        const mode = state.config.weather;
+        const t = now * 0.001;
+        const petals = getPetalShades();
+
+        for (const p of weatherParticles) {
+          if (mode === 'stars') {
+            const alpha = state.reducedMotion ? 0.65 : 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2 + p.phase));
+            bgCtx.globalAlpha = alpha;
+            bgCtx.fillStyle = p.phase > 4 ? petals[3] : '#ffffff';
+            bgCtx.beginPath();
+            bgCtx.arc(p.x, p.y, p.r * 0.75, 0, Math.PI * 2);
+            bgCtx.fill();
+          } else if (mode === 'snow') {
+            if (!state.reducedMotion) {
+              p.y += p.vy * 1.1;
+              p.x += Math.sin(t + p.phase) * 0.45;
+              if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
+            }
+            bgCtx.globalAlpha = 0.72;
+            bgCtx.fillStyle = '#f1f5f9';
+            bgCtx.beginPath();
+            bgCtx.arc(p.x, p.y, p.r * 1.15, 0, Math.PI * 2);
+            bgCtx.fill();
+          } else if (mode === 'sakura') {
+            if (!state.reducedMotion) {
+              p.y += p.vy * 0.95;
+              p.x += Math.sin(t * 1.1 + p.phase) * 0.8 + 0.25;
+              p.rot += p.rotSpeed;
+              if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+              if (p.x > w + 12) p.x = -12;
+            }
+            bgCtx.save();
+            bgCtx.translate(p.x, p.y);
+            bgCtx.rotate(p.rot);
+            bgCtx.globalAlpha = 0.78;
+            bgCtx.fillStyle = p.phase > 3 ? '#ffb3c6' : '#ff8fab';
+            bgCtx.beginPath();
+            bgCtx.ellipse(0, 0, p.r * 2.2, p.r * 1.15, 0, 0, Math.PI * 2);
+            bgCtx.fill();
+            bgCtx.restore();
+          } else if (mode === 'hearts') {
+            if (!state.reducedMotion) {
+              p.y -= p.vy * 0.7;
+              p.x += Math.sin(t + p.phase) * 0.4;
+              if (p.y < -16) { p.y = h + 16; p.x = Math.random() * w; }
+            }
+            bgCtx.globalAlpha = 0.5;
+            bgCtx.fillStyle = petals[3];
+            bgCtx.font = `${Math.round(p.r * 5 + 8)}px sans-serif`;
+            bgCtx.fillText('♥', p.x, p.y);
+          } else if (mode === 'fireflies') {
+            if (!state.reducedMotion) {
+              p.x += Math.sin(t * 0.9 + p.phase) * 0.6;
+              p.y += Math.cos(t * 0.8 + p.phase) * 0.5;
+            }
+            const glow = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 3 + p.phase));
+            bgCtx.globalAlpha = glow;
+            bgCtx.fillStyle = '#ffd166';
+            bgCtx.beginPath();
+            bgCtx.arc(p.x, p.y, p.r * 1.2, 0, Math.PI * 2);
+            bgCtx.fill();
+          }
+        }
+        bgCtx.globalAlpha = 1;
+      }
+
+      // ==================== 3D ASCII CANVAS RENDERER ====================
+      const RAMP = ' .,-~:;=!*#$@';
+      function renderFigure3D(now) {
+        if (workspacePanel.hidden) return;
+        if (state.activeView === 'letter' || (state.activeView === 'flow' && state.flowStage === 'letter')) return;
+
+        const isSplit = state.activeView === 'split';
+        const sizeMap = { normal: 0.78, large: 0.95, xlarge: 1.12 };
+        const sizeMul = sizeMap[state.config.size] || 0.95;
+
+        const maxW = isSplit ? Math.min(620, window.innerWidth * 0.48) : Math.min(920, window.innerWidth * 0.94);
+        const cssW = Math.max(300, Math.round(maxW));
+        const cssH = Math.round(cssW * 0.62);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (asciiCanvas.style.width !== `${cssW}px`) {
+          asciiCanvas.style.width = `${cssW}px`;
+          asciiCanvas.style.height = `${cssH}px`;
+          asciiCanvas.width = Math.floor(cssW * dpr);
+          asciiCanvas.height = Math.floor(cssH * dpr);
+        }
+
+        asciiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        asciiCtx.clearRect(0, 0, cssW, cssH);
+
+        const COLS = 88;
+        const ROWS = 46;
+        const cellW = cssW / COLS;
+        const cellH = cssH / ROWS;
+        const fontSize = Math.max(7, Math.floor(cellH * 0.96));
+        asciiCtx.font = `700 ${fontSize}px "JetBrains Mono", Consolas, monospace`;
+        asciiCtx.textAlign = 'center';
+        asciiCtx.textBaseline = 'middle';
+
+        const t = now * 0.001;
+        const anim = state.reducedMotion ? 'static' : state.config.anim;
+        let rotY = state.dragRotY;
+        let rotX = state.dragRotX + 0.12;
+        let pulseScale = 1;
+        let floatY = 0;
+
+        if (anim === 'spin') {
+          rotY += t * 0.75;
+          rotX += Math.sin(t * 0.6) * 0.14;
+        } else if (anim === 'sway') {
+          rotY += Math.sin(t * 1.05) * 0.55;
+          floatY = Math.sin(t * 1.6) * 0.04;
+        } else if (anim === 'pulse') {
+          const cyc = (t * 1.15) % 1;
+          const beat = Math.exp(-Math.pow((cyc - 0.15) / 0.06, 2)) + Math.exp(-Math.pow((cyc - 0.32) / 0.07, 2)) * 0.7;
+          pulseScale = 1 + beat * 0.085;
+          rotY += Math.sin(t * 0.55) * 0.25;
+        } else if (anim === 'orbit') {
+          rotY += t * 0.45;
+          floatY = Math.sin(t * 1.5) * 0.05;
+        } else {
+          rotY += 0.32;
+        }
+
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+        const zBuf = new Float32Array(COLS * ROWS).fill(-999);
+        const charBuf = new Array(COLS * ROWS).fill(null);
+        const colorBuf = new Array(COLS * ROWS).fill('');
+
+        const petalShades = getPetalShades();
+        const stemShades = getStemShades();
+        const starShades = ['#b5830e', '#e09f1f', '#ffd166', '#ffe89c', '#ffffff'];
+        const ribbonShades = ['#800f2f', '#c9184a', '#ff4d6d', '#ffd166'];
+        const paperShades = ['#495057', '#6c757d', '#8d99ae', '#ced4da', '#f8f9fa'];
+
+        const points = getFigurePoints(state.config.figure);
+        const elapsed = (now - state.revealStart) / 1000;
+        const reveal = state.reducedMotion ? 1.5 : Math.min(1.5, elapsed / 1.1);
+
+        for (const p of points) {
+          const px0 = p.x * pulseScale * sizeMul;
+          const py0 = (p.y + floatY) * pulseScale * sizeMul;
+          const pz0 = p.z * pulseScale * sizeMul;
+
+          const x1 = px0 * cosY + pz0 * sinY;
+          const z1 = -px0 * sinY + pz0 * cosY;
+          const y2 = py0 * cosX - z1 * sinX;
+          const z2 = py0 * sinX + z1 * cosX;
+
+          const fov = 2.9;
+          const persp = fov / (fov - z2);
+          const col = Math.round(COLS / 2 + x1 * persp * (COLS * 0.34));
+          const row = Math.round(ROWS / 2 - y2 * persp * (ROWS * 0.45));
+
+          if (col < 0 || col >= COLS || row < 0 || row >= ROWS) continue;
+          if (reveal < (ROWS - row) / ROWS) continue;
+
+          const idx = row * COLS + col;
+          if (z2 > zBuf[idx]) {
+            zBuf[idx] = z2;
+            const depth = Math.max(0.15, Math.min(1, (z2 + 0.9) / 1.8));
+            const lum = Math.max(0.08, Math.min(0.99, p.lum * 0.62 + depth * 0.38));
+
+            let ch = RAMP[Math.floor(lum * RAMP.length)];
+            let color = pickShade(petalShades, lum);
+
+            if (p.role === 'stem' || p.role === 'leaf') {
+              color = pickShade(stemShades, lum);
+              if (p.role === 'stem') ch = (row + col) % 2 === 0 ? '|' : '*';
+            } else if (p.role === 'petalAlt') {
+              color = pickShade(petalShades, Math.min(0.99, lum * 0.85 + 0.15));
+            } else if (p.role === 'center' || p.role === 'star') {
+              color = pickShade(starShades, lum);
+              if (p.role === 'star') ch = '★';
+            } else if (p.role === 'ornament') {
+              const twinkle = Math.floor(t * 3 + col) % 3;
+              color = twinkle === 0 ? '#ff4d6d' : twinkle === 1 ? '#ffd166' : '#4cc9f0';
+              ch = '@';
+            } else if (p.role === 'ribbon') {
+              color = pickShade(ribbonShades, lum);
+              ch = '#';
+            } else if (p.role === 'paper') {
+              color = pickShade(paperShades, lum);
+            }
+
+            charBuf[idx] = ch;
+            colorBuf[idx] = color;
+          }
+        }
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const idx = r * COLS + c;
+            if (!charBuf[idx]) continue;
+            asciiCtx.fillStyle = colorBuf[idx];
+            asciiCtx.fillText(charBuf[idx], (c + 0.5) * cellW, (r + 0.5) * cellH);
+          }
+        }
+
+        // Orbiting sparkles if anim === 'orbit'
+        if (anim === 'orbit') {
+          for (let i = 0; i < 16; i++) {
+            const a = t * 1.4 + (i / 16) * Math.PI * 2;
+            const ox = Math.cos(a) * cssW * 0.38;
+            const oy = Math.sin(a * 2) * cssH * 0.18;
+            asciiCtx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 4 + i);
+            asciiCtx.fillStyle = starShades[3];
+            asciiCtx.fillText(i % 2 === 0 ? '✦' : '*', cssW * 0.5 + ox, cssH * 0.5 + oy);
+          }
+          asciiCtx.globalAlpha = 1;
+        }
+      }
+
+      function tick(now) {
+        renderWeather(now);
+        renderFigure3D(now);
+        requestAnimationFrame(tick);
+      }
+
+      // ==================== UI SYNC & VIEW MODES ====================
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { toastEl.hidden = true; }, 2600);
+      }
+
+      function applyLayoutMode() {
+        experienceLayout.classList.remove('mode-letter', 'mode-split', 'mode-figure');
+        if (state.activeView === 'split') {
+          experienceLayout.classList.add('mode-split');
+        } else if (state.activeView === 'figure' || (state.activeView === 'flow' && state.flowStage === 'figure')) {
+          experienceLayout.classList.add('mode-figure');
+        } else {
+          experienceLayout.classList.add('mode-letter');
+        }
+        viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.activeView)));
+        renderLetterPage();
+      }
+
+      function applyAllConfig() {
+        const c = state.config;
+        document.documentElement.style.setProperty('--bg-outer', c.bgOuter);
+        document.documentElement.style.setProperty('--bg-inner', c.bgInner);
+        document.documentElement.style.setProperty('--letter-font', c.font);
+
+        const presetAccent = BG_PRESETS[c.bgPreset]?.accent || getPetalShades()[3];
+        document.documentElement.style.setProperty('--accent', presetAccent);
+
+        document.getElementById('env-title').textContent = c.to;
+        document.getElementById('env-address').textContent = c.to;
+        document.getElementById('env-peek-quote').textContent = c.quote;
+        document.getElementById('dedication-top').textContent = c.to.toUpperCase();
+        document.getElementById('poetic-quote').textContent = c.quote;
+
+        quickFigure.value = c.figure;
+        quickAnim.value = c.anim;
+        quickWeather.value = c.weather;
+
+        applyLayoutMode();
+      }
+
+      function openEnvelope() {
+        if (state.envelopeOpen) return;
+        playChime('open');
+        envelopeWrapper.classList.add('is-opening');
+        setTimeout(() => {
+          state.envelopeOpen = true;
+          state.currentPage = 0;
+          state.flowStage = 'letter';
+          state.revealStart = performance.now();
+          envelopePanel.hidden = true;
+          workspacePanel.hidden = false;
+          applyLayoutMode();
+          liveStatus.textContent = 'Carta abierta.';
+        }, state.reducedMotion ? 60 : 860);
+      }
+
+      function resetToEnvelope() {
+        state.envelopeOpen = false;
+        envelopeWrapper.classList.remove('is-opening');
+        workspacePanel.hidden = true;
+        envelopePanel.hidden = false;
+      }
+
+      // Event Wiring
+      document.getElementById('btn-open-seal').addEventListener('click', openEnvelope);
+      document.getElementById('btn-open-main').addEventListener('click', openEnvelope);
+      document.getElementById('btn-envelope-reset').addEventListener('click', () => {
+        if (state.envelopeOpen) resetToEnvelope();
+        else openEnvelope();
+      });
+
+      viewBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeView = btn.dataset.view;
+          state.config.viewMode = state.activeView;
+          if (state.activeView === 'flow') state.flowStage = 'letter';
+          state.revealStart = performance.now();
+          if (!state.envelopeOpen) openEnvelope();
+          else applyLayoutMode();
+        });
+      });
+
+      quickFigure.addEventListener('change', () => {
+        state.config.figure = quickFigure.value;
+        state.revealStart = performance.now();
+        if (state.envelopeOpen && state.activeView === 'flow' && state.flowStage === 'letter') {
+          state.flowStage = 'figure';
+          applyLayoutMode();
+        }
+      });
+
+      quickAnim.addEventListener('change', () => {
+        state.config.anim = quickAnim.value;
+      });
+
+      quickWeather.addEventListener('change', () => {
+        state.config.weather = quickWeather.value;
+      });
+
+      btnPrevPage.addEventListener('click', () => {
+        if (state.currentPage > 0) {
+          state.currentPage--;
+          renderLetterPage();
+        }
+      });
+
+      btnNextPage.addEventListener('click', () => {
+        if (state.currentPage < state.pages.length - 1) {
+          state.currentPage++;
+          renderLetterPage();
+        }
+      });
+
+      btnFinishLetter.addEventListener('click', () => {
+        playChime('open');
+        state.flowStage = 'figure';
+        if (state.activeView === 'split') {
+          state.activeView = 'figure';
+        }
+        state.revealStart = performance.now();
+        applyLayoutMode();
+      });
+
+      document.getElementById('btn-back-to-letter').addEventListener('click', () => {
+        if (state.activeView === 'figure') state.activeView = 'flow';
+        state.flowStage = 'letter';
+        state.currentPage = 0;
+        applyLayoutMode();
+      });
+
+      document.getElementById('btn-make-split').addEventListener('click', () => {
+        state.activeView = state.activeView === 'split' ? 'figure' : 'split';
+        state.config.viewMode = state.activeView;
+        applyLayoutMode();
+      });
+
+      document.getElementById('btn-replay-figure').addEventListener('click', () => {
+        state.revealStart = performance.now();
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', (e) => {
+        state.soundEnabled = !state.soundEnabled;
+        e.currentTarget.setAttribute('aria-pressed', String(state.soundEnabled));
+        e.currentTarget.textContent = state.soundEnabled ? '🔔' : '🔕';
+      });
+
+      // Drag to rotate 3D figure manually
+      asciiCanvas.addEventListener('pointerdown', (e) => {
+        state.dragging = true;
+        state.lastPointer = { x: e.clientX, y: e.clientY };
+        asciiCanvas.setPointerCapture(e.pointerId);
+      });
+      asciiCanvas.addEventListener('pointermove', (e) => {
+        if (!state.dragging) return;
+        state.dragRotY += (e.clientX - state.lastPointer.x) * 0.01;
+        state.dragRotX += (e.clientY - state.lastPointer.y) * 0.008;
+        state.lastPointer = { x: e.clientX, y: e.clientY };
+      });
+      asciiCanvas.addEventListener('pointerup', () => { state.dragging = false; });
+
+      // ==================== CUSTOMIZATION MODAL ====================
+      const inpTo = document.getElementById('inp-to');
+      const inpFrom = document.getElementById('inp-from');
+      const inpFont = document.getElementById('inp-font');
+      const inpQuote = document.getElementById('inp-quote');
+      const inpBody = document.getElementById('inp-body');
+      const inpFigure = document.getElementById('inp-figure');
+      const inpAnim = document.getElementById('inp-anim');
+      const inpSize = document.getElementById('inp-size');
+      const inpPetalPalette = document.getElementById('inp-petal-palette');
+      const inpPetalCustom = document.getElementById('inp-petal-custom');
+      const inpStemPalette = document.getElementById('inp-stem-palette');
+      const inpStemCustom = document.getElementById('inp-stem-custom');
+      const inpViewDefault = document.getElementById('inp-view-default');
+      const inpBgPreset = document.getElementById('inp-bg-preset');
+      const inpWeather = document.getElementById('inp-weather');
+      const inpBgOuter = document.getElementById('inp-bg-outer');
+      const inpBgInner = document.getElementById('inp-bg-inner');
+      const photoThumbs = document.getElementById('photo-thumbs');
+
+      let draftPhotos = [];
+
+      function renderPhotoThumbs() {
+        photoThumbs.innerHTML = '';
+        draftPhotos.forEach((src, i) => {
+          const box = document.createElement('div');
+          box.className = 'thumb-item';
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = `Foto ${i + 1}`;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'thumb-del';
+          del.textContent = '✕';
+          del.addEventListener('click', () => {
+            draftPhotos.splice(i, 1);
+            renderPhotoThumbs();
+          });
+          box.append(img, del);
+          photoThumbs.appendChild(box);
+        });
+      }
+
+      document.getElementById('inp-photo-file').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const f of files) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              draftPhotos.push(reader.result);
+              renderPhotoThumbs();
+            }
+          };
+          reader.readAsDataURL(f);
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-add-photo-url').addEventListener('click', () => {
+        const urlInput = document.getElementById('inp-photo-url');
+        const val = urlInput.value.trim();
+        if (!val) return;
+        draftPhotos.push(val);
+        urlInput.value = '';
+        renderPhotoThumbs();
+      });
+
+      inpBgPreset.addEventListener('change', () => {
+        const p = BG_PRESETS[inpBgPreset.value];
+        if (p) {
+          inpBgOuter.value = p.outer;
+          inpBgInner.value = p.inner;
+        }
+      });
+
+      inpPetalCustom.addEventListener('input', () => { inpPetalPalette.value = 'custom'; });
+      inpStemCustom.addEventListener('input', () => { inpStemPalette.value = 'custom'; });
+      inpBgOuter.addEventListener('input', () => { inpBgPreset.value = 'custom'; });
+      inpBgInner.addEventListener('input', () => { inpBgPreset.value = 'custom'; });
+
+      document.getElementById('btn-customize').addEventListener('click', () => {
+        const c = state.config;
+        inpTo.value = c.to;
+        inpFrom.value = c.from;
+        inpFont.value = c.font;
+        inpQuote.value = c.quote;
+        inpBody.value = c.body;
+        inpFigure.value = c.figure;
+        inpAnim.value = c.anim;
+        inpSize.value = c.size;
+        inpPetalPalette.value = c.petalPalette;
+        inpPetalCustom.value = c.petalCustom;
+        inpStemPalette.value = c.stemPalette;
+        inpStemCustom.value = c.stemCustom;
+        inpViewDefault.value = c.viewMode;
+        inpBgPreset.value = c.bgPreset;
+        inpWeather.value = c.weather;
+        inpBgOuter.value = c.bgOuter;
+        inpBgInner.value = c.bgInner;
+        draftPhotos = [...(c.photos || [])];
+        renderPhotoThumbs();
+        customizeDialog.showModal();
+      });
+
+      function saveFormToState() {
+        const c = state.config;
+        c.to = inpTo.value.trim() || DEFAULT_CONFIG.to;
+        c.from = inpFrom.value.trim() || DEFAULT_CONFIG.from;
+        c.font = inpFont.value;
+        c.quote = inpQuote.value.trim() || DEFAULT_CONFIG.quote;
+        c.body = inpBody.value.trim() || DEFAULT_CONFIG.body;
+        c.figure = inpFigure.value;
+        c.anim = inpAnim.value;
+        c.size = inpSize.value;
+        c.petalPalette = inpPetalPalette.value;
+        c.petalCustom = inpPetalCustom.value;
+        c.stemPalette = inpStemPalette.value;
+        c.stemCustom = inpStemCustom.value;
+        c.viewMode = inpViewDefault.value;
+        c.bgPreset = inpBgPreset.value;
+        c.weather = inpWeather.value;
+        c.bgOuter = inpBgOuter.value;
+        c.bgInner = inpBgInner.value;
+        c.photos = [...draftPhotos];
+
+        state.activeView = c.viewMode;
+        state.currentPage = 0;
+        state.flowStage = 'letter';
+        state.revealStart = performance.now();
+        applyAllConfig();
+      }
+
+      customizeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveFormToState();
+        customizeDialog.close();
+        showToast('Cambios guardados ✨');
+      });
+
+      document.getElementById('btn-copy-link').addEventListener('click', async () => {
+        saveFormToState();
+        const shareCfg = { ...state.config, photos: (state.config.photos || []).filter((p) => !p.startsWith('data:')) };
+        const encoded = encodeConfigBase64(shareCfg);
+        const url = `${location.href.split('#')[0]}#c=${encoded}`;
+        history.replaceState(null, '', `#c=${encoded}`);
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast(state.config.photos.some((p) => p.startsWith('data:'))
+            ? 'Enlace copiado (para incluir fotos de galería usa "Descargar HTML")'
+            : 'Enlace personalizado copiado 📋');
+        } catch (_) {
+          showToast('Enlace actualizado en la barra de direcciones');
+        }
+      });
+
+      document.getElementById('btn-download-html').addEventListener('click', () => {
+        saveFormToState();
+        const clone = document.documentElement.cloneNode(true);
+        const cEnv = clone.querySelector('#envelope-panel');
+        const cWork = clone.querySelector('#workspace-panel');
+        const cWrap = clone.querySelector('#envelope-wrapper');
+        const cDlg = clone.querySelector('#customize-dialog');
+        const cToast = clone.querySelector('#toast');
+        if (cEnv) cEnv.hidden = false;
+        if (cWork) cWork.hidden = true;
+        if (cWrap) cWrap.classList.remove('is-opening');
+        if (cDlg) cDlg.removeAttribute('open');
+        if (cToast) cToast.hidden = true;
+
+        const serialized = JSON.stringify(state.config, null, 2).replace(/<\//g, '<\\/');
+        const docHtml = '<!DOCTYPE html>\n' + clone.outerHTML.replace(
+          /\/\*__CONFIG_START__\*\/[\s\S]*?\/\*__CONFIG_END__\*\//,
+          `/*__CONFIG_START__*/${serialized}/*__CONFIG_END__*/`
+        );
+        const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        const safeName = state.config.to.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'carta-3d';
+        a.download = `carta-${safeName}.html`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('HTML personalizado descargado ⬇️');
+      });
+
+      // Init
+      window.addEventListener('resize', () => { initWeather(); renderLetterPage(); });
+      initWeather();
+      applyAllConfig();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
